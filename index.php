@@ -124,13 +124,15 @@ body {
 
     background:
         linear-gradient(
-            rgba(3, 25, 48, 0.78),
-            rgba(3, 25, 48, 0.78)
+            90deg,
+            rgba(3, 25, 48, 0.92),
+            rgba(3, 25, 48, 0.65)
         ),
         url('images/hero.jpg');
 
     background-size: cover;
     background-position: center;
+    background-repeat: no-repeat;
 }
 
 .hero-content {
@@ -367,6 +369,84 @@ body {
     font-weight: 700;
     color: #0876c9;
     margin-bottom: 15px;
+}
+
+/* PROFESSIONAL PRODUCT CARD DESIGN */
+
+.product-card {
+    height: 100%;
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0, 35, 70, 0.08);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(0, 35, 70, 0.15);
+}
+
+.product-image {
+    width: 100%;
+    height: 240px;
+    object-fit: contain;
+    padding: 18px;
+    background: #f7faff;
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.04);
+}
+
+.product-content {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.product-category {
+    color: #087dcc;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 9px;
+}
+
+.product-content h4 {
+    color: #102b48;
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    min-height: 25px;
+}
+
+.product-content p {
+    color: #687789;
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 48px;
+    margin-bottom: 15px;
+}
+
+.product-price {
+    color: #087dcc;
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 18px;
+}
+
+.product-content .btn-primary-custom {
+    align-self: flex-start;
+    margin-top: auto;
+    border-radius: 6px;
+    padding: 11px 20px;
 }
 
 /* =========================
@@ -794,9 +874,8 @@ body {
 
     <div class="col-lg-6">
 
-        <img src="images/about.jpg"
-             class="about-image"
-             alt="Welljal Pumps">
+    
+             <img src="images/gallery1.jpg" class="about-image" alt="Welljal Pumps">
 
     </div>
 
