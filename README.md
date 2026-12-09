@@ -22,3 +22,4 @@ A professional PHP & MySQL-based website for Welljal Pumps.
 2. Start Apache and MySQL.
 3. Import the database in phpMyAdmin.
 4. Open `http://localhost/welljal/`.
+Project maintained and updated regularly.
