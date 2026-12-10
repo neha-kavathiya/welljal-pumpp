@@ -524,6 +524,13 @@ try {
                         <h1 class="m-0">
                             Welljal Pumps Dashboard
                         </h1>
+                        <p class="text-muted mb-0">
+    Welcome Back, Admin! Manage your Welljal Pumps business from one place.
+</p>
+<p class="text-muted mb-0">
+    <i class="far fa-calendar-alt"></i>
+    <?php echo date("l, d F Y"); ?>
+</p>
 
                     </div>
 
