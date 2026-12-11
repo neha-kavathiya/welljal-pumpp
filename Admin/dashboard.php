@@ -531,6 +531,23 @@ try {
     <i class="far fa-calendar-alt"></i>
     <?php echo date("l, d F Y"); ?>
 </p>
+<div class="mt-3">
+    <a href="products.php" class="btn btn-primary mr-2">
+        <i class="fas fa-plus"></i> Add New Product
+    </a>
+
+    <a href="products.php" class="btn btn-success mr-2">
+        <i class="fas fa-box"></i> Manage Products
+    </a>
+
+    <a href="order.php" class="btn btn-warning mr-2">
+        <i class="fas fa-shopping-cart"></i> View Orders
+    </a>
+
+    <a href="customer.php" class="btn btn-info">
+        <i class="fas fa-users"></i> Manage Customers
+    </a>
+</div>
 
                     </div>
 
