@@ -63,27 +63,48 @@ if (isset($_POST["update_status"])) {
    LOAD ORDERS
 ========================= */
 
+/* =========================
+   LOAD ORDERS WITH SEARCH
+========================= */
+
 $orders = [];
+
+$search = trim($_GET["search"] ?? "");
+$status_filter = strtolower(trim($_GET["status"] ?? ""));
+
+$allowed_statuses = [
+    "pending",
+    "processing",
+    "completed",
+    "cancelled"
+];
 
 try {
 
-    $stmt = $conn->query("
-        SELECT
-            id,
-            user_id,
-            name,
-            number,
-            email,
-            method,
-            address,
-            total_products,
-            total_price,
-            placed_on,
-            payment_status,
-            order_status
-        FROM orders
-        ORDER BY id DESC
-    ");
+    $sql = "SELECT * FROM orders WHERE 1=1";
+    $params = [];
+
+    if ($search !== "") {
+        $sql .= " AND (
+            CAST(id AS CHAR) LIKE :id_search
+            OR name LIKE :name_search
+            OR email LIKE :email_search
+        )";
+
+        $params["id_search"] = "%$search%";
+        $params["name_search"] = "%$search%";
+        $params["email_search"] = "%$search%";
+    }
+
+    if (in_array($status_filter, $allowed_statuses, true)) {
+        $sql .= " AND order_status = :status_filter";
+        $params["status_filter"] = $status_filter;
+    }
+
+    $sql .= " ORDER BY id DESC";
+
+    $stmt = $conn->prepare($sql);
+    $stmt->execute($params);
 
     $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -337,7 +358,42 @@ body {
     <h2 class="page-title">
         🛒 Customer Orders
     </h2>
+    
+<form method="GET" class="mb-4">
+    <div class="row">
 
+        <div class="col-md-5 mb-2">
+            <input type="text"
+                   name="search"
+                   class="form-control"
+                   placeholder="Search Order ID, Customer Name or Email"
+                   value="<?= htmlspecialchars($search) ?>">
+        </div>
+
+        <div class="col-md-3 mb-2">
+            <select name="status" class="form-control">
+                <option value="">All Orders</option>
+                <option value="pending" <?= $status_filter === "pending" ? "selected" : "" ?>>Pending</option>
+                <option value="processing" <?= $status_filter === "processing" ? "selected" : "" ?>>Processing</option>
+                <option value="completed" <?= $status_filter === "completed" ? "selected" : "" ?>>Completed</option>
+                <option value="cancelled" <?= $status_filter === "cancelled" ? "selected" : "" ?>>Cancelled</option>
+            </select>
+        </div>
+
+        <div class="col-md-2 mb-2">
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </div>
+
+        <div class="col-md-2 mb-2">
+            <a href="order.php" class="btn btn-secondary btn-block">
+                Reset
+            </a>
+        </div>
+
+    </div>
+</form>
 
     <!-- SUCCESS -->
 
