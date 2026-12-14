@@ -71,6 +71,7 @@ $orders = [];
 
 $search = trim($_GET["search"] ?? "");
 $status_filter = strtolower(trim($_GET["status"] ?? ""));
+$date_filter = trim($_GET["order_date"] ?? "");
 
 $allowed_statuses = [
     "pending",
