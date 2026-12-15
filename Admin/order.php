@@ -101,7 +101,10 @@ try {
         $sql .= " AND order_status = :status_filter";
         $params["status_filter"] = $status_filter;
     }
-
+if ($date_filter !== "") {
+    $sql .= " AND DATE(placed_on) = :order_date";
+    $params["order_date"] = $date_filter;
+}
     $sql .= " ORDER BY id DESC";
 
     $stmt = $conn->prepare($sql);
@@ -371,7 +374,13 @@ body {
                    value="<?= htmlspecialchars($search) ?>">
         </div>
 
-        <div class="col-md-3 mb-2">
+    
+            <div class="col-md-2 mb-2">
+    <input type="date"
+           name="order_date"
+           class="form-control"
+           value="<?= htmlspecialchars($date_filter) ?>">
+
             <select name="status" class="form-control">
                 <option value="">All Orders</option>
                 <option value="pending" <?= $status_filter === "pending" ? "selected" : "" ?>>Pending</option>
