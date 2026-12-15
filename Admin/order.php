@@ -374,13 +374,8 @@ body {
                    value="<?= htmlspecialchars($search) ?>">
         </div>
 
-    
-            <div class="col-md-2 mb-2">
-    <input type="date"
-           name="order_date"
-           class="form-control"
-           value="<?= htmlspecialchars($date_filter) ?>">
-
+        <div class="col-md-3 mb-2">
+            
             <select name="status" class="form-control">
                 <option value="">All Orders</option>
                 <option value="pending" <?= $status_filter === "pending" ? "selected" : "" ?>>Pending</option>
