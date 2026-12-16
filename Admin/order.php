@@ -112,6 +112,45 @@ if ($date_filter !== "") {
 
     $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // EXPORT FILTERED ORDERS TO CSV
+    if (isset($_GET["export"]) && $_GET["export"] === "csv") {
+        $filename = "welljal_orders_" . date("Y-m-d_H-i-s") . ".csv";
+
+        header("Content-Type: text/csv; charset=UTF-8");
+        header("Content-Disposition: attachment; filename=\"" . $filename . "\"");
+        header("Pragma: no-cache");
+        header("Expires: 0");
+
+        $output = fopen("php://output", "w");
+
+        // UTF-8 BOM helps Excel display text correctly.
+        fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
+
+        fputcsv($output, [
+            "Order ID", "Customer Name", "Email", "Phone",
+            "Products", "Total Price", "Payment Method",
+            "Payment Status", "Order Date", "Order Status"
+        ]);
+
+        foreach ($orders as $order) {
+            fputcsv($output, [
+                $order["id"] ?? "",
+                $order["name"] ?? "",
+                $order["email"] ?? "",
+                $order["number"] ?? "",
+                $order["total_products"] ?? "",
+                $order["total_price"] ?? "",
+                $order["method"] ?? "",
+                $order["payment_status"] ?? "",
+                $order["placed_on"] ?? "",
+                $order["order_status"] ?? ""
+            ]);
+        }
+
+        fclose($output);
+        exit;
+    }
+
 } catch (PDOException $e) {
 
     $error = "Unable to load orders.";
@@ -366,7 +405,7 @@ body {
 <form method="GET" class="mb-4">
     <div class="row">
 
-        <div class="col-md-5 mb-2">
+        <div class="col-md-3 mb-2">
             <input type="text"
                    name="search"
                    class="form-control"
@@ -374,8 +413,7 @@ body {
                    value="<?= htmlspecialchars($search) ?>">
         </div>
 
-        <div class="col-md-3 mb-2">
-            
+        <div class="col-md-2 mb-2">
             <select name="status" class="form-control">
                 <option value="">All Orders</option>
                 <option value="pending" <?= $status_filter === "pending" ? "selected" : "" ?>>Pending</option>
@@ -386,12 +424,28 @@ body {
         </div>
 
         <div class="col-md-2 mb-2">
+            <input type="date"
+                   name="order_date"
+                   class="form-control"
+                   value="<?= htmlspecialchars($date_filter) ?>">
+        </div>
+
+        <div class="col-md-2 mb-2">
             <button type="submit" class="btn btn-primary btn-block">
                 <i class="fas fa-search"></i> Search
             </button>
         </div>
 
         <div class="col-md-2 mb-2">
+            <button type="submit"
+                    name="export"
+                    value="csv"
+                    class="btn btn-success btn-block">
+                Export CSV
+            </button>
+        </div>
+
+        <div class="col-md-1 mb-2">
             <a href="order.php" class="btn btn-secondary btn-block">
                 Reset
             </a>
