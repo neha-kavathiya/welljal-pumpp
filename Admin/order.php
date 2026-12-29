@@ -101,10 +101,14 @@ try {
         $sql .= " AND order_status = :status_filter";
         $params["status_filter"] = $status_filter;
     }
-if ($date_filter !== "") {
-    $sql .= " AND DATE(placed_on) = :order_date";
-    $params["order_date"] = $date_filter;
-}
+    if ($date_filter !== "") {
+        $date_object = DateTime::createFromFormat("!Y-m-d", $date_filter);
+
+        if ($date_object && $date_object->format("Y-m-d") === $date_filter) {
+            $sql .= " AND DATE(placed_on) = :order_date";
+            $params["order_date"] = $date_filter;
+        }
+    }
     $sql .= " ORDER BY id DESC";
 
     $stmt = $conn->prepare($sql);
