@@ -73,6 +73,13 @@ $search = trim($_GET["search"] ?? "");
 $status_filter = strtolower(trim($_GET["status"] ?? ""));
 $date_filter = trim($_GET["order_date"] ?? "");
 
+// PAGINATION
+$page = max(1, (int)($_GET["page"] ?? 1));
+$limit = 10;
+$offset = ($page - 1) * $limit;
+$total_orders = 0;
+$total_pages = 0;
+
 $allowed_statuses = [
     "pending",
     "processing",
@@ -109,7 +116,41 @@ try {
             $params["order_date"] = $date_filter;
         }
     }
+    // COUNT ALL ORDERS MATCHING THE CURRENT FILTERS
+    $count_sql = "SELECT COUNT(*) FROM orders WHERE 1=1";
+    $count_params = $params;
+
+    if ($search !== "") {
+        $count_sql .= " AND (
+            CAST(id AS CHAR) LIKE :id_search
+            OR name LIKE :name_search
+            OR email LIKE :email_search
+        )";
+    }
+
+    if (in_array($status_filter, $allowed_statuses, true)) {
+        $count_sql .= " AND order_status = :status_filter";
+    }
+
+    if ($date_filter !== "") {
+        $date_object = DateTime::createFromFormat("!Y-m-d", $date_filter);
+        if ($date_object && $date_object->format("Y-m-d") === $date_filter) {
+            $count_sql .= " AND DATE(placed_on) = :order_date";
+        }
+    }
+
+    $count_stmt = $conn->prepare($count_sql);
+    $count_stmt->execute($count_params);
+    $total_orders = (int)$count_stmt->fetchColumn();
+    $total_pages = max(1, (int)ceil($total_orders / $limit));
+
+    // LOAD ONLY THE CURRENT PAGE. CSV EXPORT STILL LOADS ALL FILTERED ORDERS.
     $sql .= " ORDER BY id DESC";
+    $is_csv_export = isset($_GET["export"]) && $_GET["export"] === "csv";
+
+    if (!$is_csv_export) {
+        $sql .= " LIMIT " . (int)$limit . " OFFSET " . (int)$offset;
+    }
 
     $stmt = $conn->prepare($sql);
     $stmt->execute($params);
@@ -791,6 +832,40 @@ body {
 
         </div>
 
+    <?php endif; ?>
+
+    <!-- PAGINATION -->
+    <?php if ($total_orders > 0 && $total_pages > 1 && !(isset($_GET["export"]) && $_GET["export"] === "csv")): ?>
+        <nav class="mt-4" aria-label="Orders pagination">
+            <ul class="pagination justify-content-center flex-wrap">
+                <?php
+                $query_params = $_GET;
+                unset($query_params["page"], $query_params["export"]);
+                ?>
+
+                <li class="page-item <?= $page <= 1 ? "disabled" : "" ?>">
+                    <?php $query_params["page"] = max(1, $page - 1); ?>
+                    <a class="page-link" href="?<?= htmlspecialchars(http_build_query($query_params)) ?>">Previous</a>
+                </li>
+
+                <?php for ($page_number = 1; $page_number <= $total_pages; $page_number++): ?>
+                    <?php $query_params["page"] = $page_number; ?>
+                    <li class="page-item <?= $page_number === $page ? "active" : "" ?>">
+                        <a class="page-link" href="?<?= htmlspecialchars(http_build_query($query_params)) ?>">
+                            <?= $page_number ?>
+                        </a>
+                    </li>
+                <?php endfor; ?>
+
+                <li class="page-item <?= $page >= $total_pages ? "disabled" : "" ?>">
+                    <?php $query_params["page"] = min($total_pages, $page + 1); ?>
+                    <a class="page-link" href="?<?= htmlspecialchars(http_build_query($query_params)) ?>">Next</a>
+                </li>
+            </ul>
+            <p class="text-center text-muted">
+                Showing page <?= $page ?> of <?= $total_pages ?> (<?= $total_orders ?> orders)
+            </p>
+        </nav>
     <?php endif; ?>
 
 
